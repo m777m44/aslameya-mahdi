@@ -1,0 +1,237 @@
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var LS_KEY="imahdi_progress_v1";
+function getProg(){try{return JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){return{}}}
+function setProg(p){try{localStorage.setItem(LS_KEY,JSON.stringify(p))}catch(e){}}
+function best(id){var p=getProg();return p[id]&&p[id].best!=null?p[id].best:null}
+function saveBest(id,score,total){var p=getProg();if(!p[id]||p[id].best==null||score>p[id].best)p[id]={best:score,total:total};setProg(p);updatePill();renderScores()}
+
+function updatePill(){
+  var done=0;
+  LESSONS.forEach(function(l){var b=best(l.id);if(b!=null&&b>=Math.ceil(QUIZZES[l.id].length/2))done++});
+  var pct=Math.round(done/LESSONS.length*100);
+  var el=$("#progressPct");if(el)el.textContent=pct+"%";
+  var ring=$(".progress-ring");
+  if(ring){ring.style.setProperty("--p",pct);ring.classList.toggle("done",pct===100)}
+}
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function renderLessons(){
+  var wrap=$("#lessonCards");if(!wrap)return;
+  wrap.innerHTML=LESSONS.map(function(l,i){
+    var b=best(l.id);
+    var badge=b==null?"<span class='score-badge'>لم يُختبر بعد</span>":"<span class='score-badge ok'>أفضل نتيجة: "+b+"/"+QUIZZES[l.id].length+"</span>";
+    return "<article class='lesson-card t3d reveal' style='transition-delay:"+(i*60)+"ms' data-id='"+l.id+"'>"+
+      "<div class='lesson-num'>"+(i+1)+"</div>"+
+      "<div class='lesson-icon'>"+l.icon+"</div>"+
+      "<span class='lesson-tag'>"+esc(l.tag)+"</span>"+
+      "<h3 class='lesson-title'>"+esc(l.title)+"</h3>"+
+      "<p class='lesson-short'>"+esc(l.short)+"</p>"+
+      badge+
+      "<button class='btn btn-primary lesson-open' data-id='"+l.id+"'>افتح الدرس</button>"+
+      "</article>";
+  }).join("");
+}
+
+var BLOCK_CLS={quran:"quran",hadith:"hadith",list:"info-box",p:"content-block",info:"info-box"};
+function renderBlocks(l){
+  return l.blocks.map(function(b){
+    var cls=BLOCK_CLS[b.type]||"content-block";
+    return "<div class='lesson-head'>"+esc(b.t||"")+"</div><div class='"+cls+"'>"+(b.html||esc(b.text||""))+"</div>";
+  }).join("");
+}
+function openLesson(id){
+  var l=LESSONS.find(function(x){return x.id===id});if(!l)return;
+  var body=$("#lessonBody");if(!body)return;
+  body.innerHTML="<div class='modal-head-wrap'><span class='lesson-tag'>"+esc(l.tag)+"</span><h3>"+l.icon+" "+esc(l.title)+"</h3><p class='lesson-short'>"+esc(l.short)+"</p></div>"+
+    renderBlocks(l)+
+    "<div class='exam-actions'><button class='btn btn-primary' id='modalQuizBtn'>ابدأ امتحان هذا الدرس</button></div>";
+  $("#lessonModal").hidden=false;document.body.style.overflow="hidden";
+  $("#modalQuizBtn").onclick=function(){closeModal();startQuiz(id)};
+  var mq=window.matchMedia("(max-width:860px)");if(mq.matches)$("#lessonModal .modal-body").scrollTop=0;
+}
+function closeModal(){var m=$("#lessonModal");if(m)m.hidden=true;document.body.style.overflow=""}
+
+function renderSummary(){
+  var wrap=$("#summaryWrap");if(!wrap)return;
+  wrap.innerHTML=SUMMARY.map(function(s,i){
+    return "<article class='sum-card t3d reveal' style='transition-delay:"+(i%3*70)+"ms'><h3>"+esc(s.t)+"</h3><ul>"+
+      s.items.map(function(it){return "<li>"+esc(it)+"</li>"}).join("")+"</ul></article>";
+  }).join("");
+}
+
+function renderMinistry(){
+  var wrap=$("#ministryWrap");if(!wrap)return;
+  wrap.innerHTML=MINISTRY.map(function(m,i){
+    return "<article class='min-card reveal'><button class='min-q' data-i='"+i+"'><span class='min-n'>"+(i+1)+"</span><span class='min-q-text'>"+esc(m.q)+"</span>"+(m.yr?"<span class='min-yr'>"+esc(m.yr)+"</span>":"")+"</button>"+
+      "<div class='min-a'><div class='min-a-inner'><strong>الجواب:</strong> "+esc(m.a)+"</div></div></article>";
+  }).join("");
+  $$(".min-q",wrap).forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var card=btn.parentElement;var a=$(".min-a",card);
+      var open=card.classList.toggle("open");
+      a.style.maxHeight=open?a.scrollHeight+"px":"0";
+    });
+  });
+}
+
+function renderScores(){
+  $$(".exam-card").forEach(function(c){
+    var id=c.getAttribute("data-id");var b=best(id);var el=$(".score-badge",c);
+    if(el)el.textContent=b==null?"لم تُختبر بعد":("أفضل نتيجة: "+b+"/"+QUIZZES[id].length);
+    c.classList.toggle("passed",b!=null&&b>=Math.ceil(QUIZZES[id].length/2));
+  });
+  var fw=$("#finalStatus");if(fw){
+    var done=LESSONS.filter(function(l){var b=best(l.id);return b!=null&&b>=Math.ceil(QUIZZES[l.id].length/2)}).length;
+    fw.textContent="أكملت "+done+" من "+LESSONS.length+" امتحانات الدروس"+(done===LESSONS.length?" — أنت جاهز تمامًا للامتحان النهائي! 🏆":" — أكمل الجميع لتبلغ جاهزية كاملة.");
+  }
+}
+
+function renderExamPicker(){
+  var wrap=$("#examPicker");if(!wrap)return;
+  wrap.innerHTML=LESSONS.map(function(l,i){
+    return "<article class='exam-card t3d reveal' style='transition-delay:"+(i*60)+"ms' data-id='"+l.id+"'>"+
+      "<div class='lesson-icon'>"+l.icon+"</div><h3>"+esc(l.title)+"</h3>"+
+      "<span class='score-badge'>لم تُختبر بعد</span>"+
+      "<span class='exam-count'>"+QUIZZES[l.id].length+" أسئلة</span>"+
+      "<button class='btn btn-primary' data-quiz='"+l.id+"'>ابدأ الامتحان</button></article>";
+  }).join("");
+  $$("[data-quiz]",wrap).forEach(function(b){b.addEventListener("click",function(){startQuiz(b.getAttribute("data-quiz"))})});
+  renderScores();
+}
+
+var quizState=null;
+function startQuiz(id){
+  var l=LESSONS.find(function(x){return x.id===id});var qs=QUIZZES[id];if(!l||!qs)return;
+  quizState={type:"lesson",id:id,qs:qs,idx:0,score:0};
+  var stage=$("#examStage");var picker=$("#examPicker");
+  if(picker)picker.hidden=true;
+  stage.hidden=false;
+  stage.innerHTML="<div class='exam-stage-head'><h3>"+l.icon+" امتحان: "+esc(l.title)+"</h3><button class='btn btn-ghost' id='quizExit'>إغلاق ✕</button></div><div id='quizArea'></div>";
+  $("#quizExit").onclick=function(){stage.hidden=true;picker.hidden=false;quizState=null};
+  drawQuestion();
+  stage.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function startFinal(){
+  var stage=$("#finalStage");var wrap=$("#finalWrap");
+  if(wrap)wrap.hidden=true;
+  stage.hidden=false;
+  quizState={type:"final",qs:FINAL_EXAM,idx:0,score:0};
+  stage.innerHTML="<div class='exam-stage-head'><h3>🏆 الامتحان الشامل النهائي</h3><button class='btn btn-ghost' id='quizExit'>إغلاق ✕</button></div><div id='quizArea'></div>";
+  $("#quizExit").onclick=function(){stage.hidden=true;wrap.hidden=false;quizState=null};
+  drawQuestion();
+  stage.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function drawQuestion(){
+  var area=$("#quizArea");if(!area||!quizState)return;
+  var s=quizState;var q=s.qs[s.idx];var total=s.qs.length;
+  area.innerHTML=
+    "<div class='q-progress'><span>السؤال "+(s.idx+1)+" من "+total+"</span><div class='q-bar'><i style='width:"+((s.idx)/total*100)+"%'></i></div></div>"+
+    "<div class='q-text'>"+esc(q.q)+"</div>"+
+    "<div class='opts'>"+q.opts.map(function(o,i){return "<button class='opt' data-i='"+i+"'>"+String.fromCharCode(1575+i)+"- "+esc(o)+"</button>"}).join("")+"</div>"+
+    "<div class='exam-actions'><button class='btn btn-primary' id='nextQ' disabled>"+(s.idx+1===total?"عرض النتيجة":"السؤال التالي ←")+"</button></div>";
+  var picked=null;
+  $$(".opt",area).forEach(function(b){
+    b.addEventListener("click",function(){
+      if(picked!==null)return;
+      picked=parseInt(b.getAttribute("data-i"),10);
+      $$(".opt",area).forEach(function(x){x.disabled=true});
+      var c=q.c;
+      $$(".opt",area).forEach(function(x){
+        var xi=parseInt(x.getAttribute("data-i"),10);
+        if(xi===c)x.classList.add("correct");
+        else if(xi===picked)x.classList.add("wrong");
+      });
+      if(picked===c)s.score++;
+      $("#nextQ").disabled=false;
+    });
+  });
+  $("#nextQ").addEventListener("click",function(){
+    s.idx++;
+    if(s.idx<s.qs.length)drawQuestion();else finishQuiz();
+  });
+}
+function finishQuiz(){
+  var area=$("#quizArea");if(!area||!quizState)return;
+  var s=quizState;var total=s.qs.length;
+  var pct=Math.round(s.score/total*100);
+  var msg=pct>=85?"ممتاز! 🏆 مستوى بطل حقيقي":pct>=70?"جيد جدًا! 👏 أنت قريب من الإتقان":pct>=50?"جيد 👍 راجع الدرس وحاول مجددًا":"لا بأس 💪 راجع الدرس جيدًا ثم أعد المحاولة";
+  var extra="";
+  if(s.type==="final"){
+    extra="<div class='result-breakdown'>"+s.qs.map(function(q,i){
+      return "<span class='bd-item'>"+(i+1)+". درس "+q.from.replace("l","")+"</span>"}).join("")+"</div>";
+    saveBest("final",s.score,total);
+  }else{
+    saveBest(s.id,s.score,total);
+  }
+  area.innerHTML="<div class='result-box'><div class='result-score'>"+s.score+" / "+total+"</div><div class='result-msg'>"+msg+"</div>"+extra+
+    "<div class='exam-actions'><button class='btn btn-primary' id='retryQ'>إعادة المحاولة</button>"+
+    (s.type==="final"?"<button class='btn btn-ghost' id='closeQ'>العودة لقسم الامتحان النهائي</button>":"<button class='btn btn-ghost' id='closeQ'>العودة لقائمة الامتحانات</button>")+"</div></div>";
+  $("#retryQ").onclick=function(){if(s.type==="final")startFinal();else startQuiz(s.id)};
+  $("#closeQ").onclick=function(){
+    if(s.type==="final"){$("#finalStage").hidden=true;var w=$("#finalWrap");if(w)w.hidden=false}
+    else{$("#examStage").hidden=true;var p=$("#examPicker");if(p)p.hidden=false}
+    quizState=null;
+  };
+}
+
+function renderFinal(){
+  var wrap=$("#finalWrap");if(!wrap)return;
+  var fb=best("final");
+  wrap.innerHTML="<article class='exam-card final-card t3d reveal'>"+
+    "<div class='lesson-icon'>🏆</div><h3>الامتحان الشامل النهائي</h3>"+
+    "<span class='score-badge'>"+(fb==null?"لم تجرّبه بعد":("أفضل نتيجة: "+fb+"/"+FINAL_EXAM.length))+"</span>"+
+    "<span class='exam-count'>20 سؤالًا من الدروس الخمسة</span>"+
+    "<p id='finalStatus' class='locked-note'></p>"+
+    "<button class='btn btn-primary' id='startFinalBtn'>ابدأ الامتحان النهائي</button></article>";
+  $("#startFinalBtn").addEventListener("click",startFinal);
+  renderScores();
+}
+
+function initTilt(){
+  if(window.matchMedia("(hover:none)").matches)return;
+  $$(".t3d").forEach(function(card){
+    card.addEventListener("mousemove",function(e){
+      var r=card.getBoundingClientRect();
+      var x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+      card.style.transform="perspective(900px) rotateY("+((x-.5)*10)+"deg) rotateX("+((.5-y)*10)+"deg) translateY(-6px)";
+      card.style.setProperty("--mx",x*100+"%");card.style.setProperty("--my",y*100+"%");
+    });
+    card.addEventListener("mouseleave",function(){card.style.transform=""});
+  });
+}
+
+function initNav(){
+  var nav=$("#navbar");
+  window.addEventListener("scroll",function(){if(nav)nav.classList.toggle("scrolled",window.scrollY>40)},{passive:true});
+  var t=$("#navToggle"),links=$("#navLinks");
+  if(t&&links)t.addEventListener("click",function(){links.classList.toggle("open")});
+  $$("a",links||document).forEach(function(a){a.addEventListener("click",function(){if(links)links.classList.remove("open")})});
+}
+
+function initReveal(){
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");obs.unobserve(en.target)}});
+  },{threshold:.12});
+  $$(".reveal").forEach(function(el){obs.observe(el)});
+}
+
+function initModal(){
+  var m=$("#lessonModal");if(!m)return;
+  $$(".modal-close",m).forEach(function(b){b.addEventListener("click",closeModal)});
+  $(".modal-backdrop",m).addEventListener("click",closeModal);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+}
+
+document.addEventListener("DOMContentLoaded",function(){
+  renderLessons();renderSummary();renderMinistry();renderExamPicker();renderFinal();
+  $("#lessonCards").addEventListener("click",function(e){
+    var b=e.target.closest(".lesson-open");if(b)openLesson(b.getAttribute("data-id"));
+    else{var c=e.target.closest(".lesson-card");if(c)openLesson(c.getAttribute("data-id"))}
+  });
+  initNav();initModal();initReveal();initTilt();updatePill();
+});
+})();

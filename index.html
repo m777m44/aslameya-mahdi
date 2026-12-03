@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التربية الإسلامية — السادس الإعدادي | الوحدة الثانية</title>
+<meta name="description" content="موقع دراسة تفاعلي ثلاثي الأبعاد للتربية الإسلامية — السادس الإعدادي — الوحدة الثانية: دروس، ملخصات، وزاريات، وامتحانات تفاعلية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="stars" aria-hidden="true"></div>
+<div class="glow glow-1" aria-hidden="true"></div>
+<div class="glow glow-2" aria-hidden="true"></div>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="brand">
+      <span class="brand-icon">☪</span>
+      <span class="brand-text">الوحدة الثانية</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="القائمة">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#lessons">الدروس</a></li>
+      <li><a href="#summary">الملخص</a></li>
+      <li><a href="#ministry">الوزاريات</a></li>
+      <li><a href="#exams">الامتحانات</a></li>
+      <li><a href="#final">الامتحان الشامل</a></li>
+      <li><a href="#sources">الملفات</a></li>
+    </ul>
+    <div class="progress-pill" title="تقدمك في الوحدة">
+      <div class="progress-ring"><span id="progressPct">0%</span></div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="hero-scene" aria-hidden="true">
+    <div class="cube c1"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="cube c2"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="cube c3"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="hero-content" id="heroTilt">
+    <div class="hero-badge">قناة SadsNote — ملاحظات السادس الإعدادي</div>
+    <h1 class="hero-title">
+      <span class="line">التربية الإسلامية</span>
+      <span class="line grad">الوحدة الثانية</span>
+    </h1>
+    <p class="hero-sub">السادس الإعدادي — الفرع العلمي والأدبي</p>
+    <div class="hero-stats">
+      <div class="stat t3d"><b>5</b><span>دروس</span></div>
+      <div class="stat t3d"><b>6</b><span>امتحانات</span></div>
+      <div class="stat t3d"><b>4</b><span>ملفات</span></div>
+      <div class="stat t3d"><b>73</b><span>صفحة</span></div>
+    </div>
+    <div class="hero-actions">
+      <a href="#lessons" class="btn btn-primary">ابدأ الدراسة 🚀</a>
+      <a href="#final" class="btn btn-ghost">الامتحان الشامل 🏆</a>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true"><span></span></div>
+</header>
+
+<main>
+
+<section class="section" id="lessons">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">المقرر كاملاً</span>
+      <h2 class="sec-title">دروس الوحدة الثانية</h2>
+      <p class="sec-desc">خمسة دروس مرتبة حسب المنهاج — اضغط على أي درس لفتح محتواه الكامل، ثم اختبر نفسك بامتحان الدرس.</p>
+    </div>
+    <div class="cards-grid" id="lessonCards"></div>
+  </div>
+</section>
+
+<section class="section alt" id="summary">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">مركّز وسريع</span>
+      <h2 class="sec-title">ملخص الوحدة</h2>
+      <p class="sec-desc">أهم النقاط المركزة من ملف الملخص — مثالية للمراجعة قبل الامتحان.</p>
+    </div>
+    <div class="summary-wrap" id="summaryWrap"></div>
+  </div>
+</section>
+
+<section class="section" id="ministry">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">أسئلة الدورات السابقة</span>
+      <h2 class="sec-title">الأسئلة الوزارية</h2>
+      <p class="sec-desc">أسئلة وزارية متكررة بأجوبتها النموذجية — منسوخة من ملف وزاريات الوحدة الثانية.</p>
+    </div>
+    <div class="ministry-wrap" id="ministryWrap"></div>
+  </div>
+</section>
+
+<section class="section alt" id="exams">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">اختبر نفسك</span>
+      <h2 class="sec-title">امتحانات الدروس</h2>
+      <p class="sec-desc">امتحان تفاعلي لكل درس — اختر الإجابة الصحيحة وشاهد نتيجتك فوراً مع التصحيح والشرح.</p>
+    </div>
+    <div class="exam-picker" id="examPicker"></div>
+    <div class="exam-stage" id="examStage" hidden></div>
+  </div>
+</section>
+
+<section class="section final-sec" id="final">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">بعد إكمال كل الدروس</span>
+      <h2 class="sec-title">🏆 الامتحان الشامل النهائي</h2>
+      <p class="sec-desc">20 سؤالاً من جميع دروس الوحدة — أنت جاهز بعد إتمام امتحانات الدروس!</p>
+    </div>
+    <div class="final-wrap" id="finalWrap"></div>
+    <div class="exam-stage" id="finalStage" hidden></div>
+  </div>
+</section>
+
+<section class="section alt" id="sources">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="sec-kicker">المصدر الأصلي</span>
+      <h2 class="sec-title">ملفات الوحدة</h2>
+      <p class="sec-desc">الملفات الأصلية الممسوحة من قناة @SadsNote — متوفرة للتحميل.</p>
+    </div>
+    <div class="sources-grid">
+      <a class="src-card t3d" href="pdfs/الوحدة الثانية(@SadsNote).pdf" target="_blank" rel="noopener">
+        <span class="src-icon">📗</span><b>الوحدة الثانية كاملة</b><span class="src-meta">34 صفحة</span><span class="src-dl">تحميل ⬇</span>
+      </a>
+      <a class="src-card t3d" href="pdfs/ملخص الوحدة الثانية(@SadsNote).pdf" target="_blank" rel="noopener">
+        <span class="src-icon">📒</span><b>ملخص الوحدة الثانية</b><span class="src-meta">17 صفحة</span><span class="src-dl">تحميل ⬇</span>
+      </a>
+      <a class="src-card t3d" href="pdfs/وزاريات الوحدة الثانية(@SadsNote).pdf" target="_blank" rel="noopener">
+        <span class="src-icon">📙</span><b>وزاريات الوحدة الثانية</b><span class="src-meta">18 صفحة</span><span class="src-dl">تحميل ⬇</span>
+      </a>
+      <a class="src-card t3d" href="pdfs/اختبار الوحدة الثانية(@SadsNote).pdf" target="_blank" rel="noopener">
+        <span class="src-icon">📕</span><b>اختبار الوحدة الثانية</b><span class="src-meta">4 صفحات</span><span class="src-dl">تحميل ⬇</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="modal" id="lessonModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card t3d-pop">
+    <button class="modal-close" data-close aria-label="إغلاق">✕</button>
+    <div class="modal-body" id="lessonBody"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>صُنع بحب لعشاق التفوق — التربية الإسلامية • السادس الإعدادي • الوحدة الثانية</p>
+  <p class="credit">المصدر: قناة <b dir="ltr">@SadsNote</b> على تيليجرام</p>
+</footer>
+
+<script src="assets/lessons.js"></script>
+<script src="assets/exams.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
