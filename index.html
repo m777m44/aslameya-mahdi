@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>التربية الإسلامية — السادس الإعدادي | الوحدة الثانية</title>
-<meta name="description" content="موقع دراسة تفاعلي ثلاثي الأبعاد للتربية الإسلامية — السادس الإعدادي — الوحدة الثانية: دروس، ملخصات، وزاريات، وامتحانات تفاعلية.">
+<title>التربية الإسلامية — السادس الإعدادي | وحدات المنهج</title>
+<meta name="description" content="منصة تفاعلية لدراسة وحدات التربية الإسلامية للصف السادس الإعدادي: محتوى منظم، كتاب PDF أصلي، واختبارات تفاعلية.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -20,16 +20,20 @@
   <div class="nav-inner">
     <a href="#hero" class="brand">
       <span class="brand-icon">☪</span>
-      <span class="brand-text">الوحدة الثانية</span>
+      <span class="brand-text" id="brandText">الوحدة الأولى</span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-label="القائمة">☰</button>
+    <div class="unit-switch" role="group" aria-label="التنقل بين الوحدات">
+      <button class="unit-tab active" type="button" data-unit="1" aria-pressed="true">الوحدة الأولى</button>
+      <button class="unit-tab" type="button" data-unit="2" aria-pressed="false">الوحدة الثانية</button>
+    </div>
     <ul class="nav-links" id="navLinks">
-      <li><a href="#lessons">الدروس</a></li>
-      <li><a href="#summary">الملخص</a></li>
-      <li><a href="#ministry">الوزاريات</a></li>
-      <li><a href="#exams">الامتحانات</a></li>
-      <li><a href="#final">الامتحان الشامل</a></li>
-      <li><a href="#sources">الملفات</a></li>
+      <li><a href="#lessons" data-nav-key="lessons">الدروس</a></li>
+      <li><a href="#summary" data-nav-key="summary">الملخص</a></li>
+      <li><a href="#ministry" data-nav-key="ministry">الوزاريات</a></li>
+      <li><a href="#exams" data-nav-key="exams">الامتحانات</a></li>
+      <li><a href="#final" data-nav-key="final">الامتحان الشامل</a></li>
+      <li><a href="#sources" data-nav-key="sources">الملفات</a></li>
     </ul>
     <div class="progress-pill" title="تقدمك في الوحدة">
       <div class="progress-ring"><span id="progressPct">0%</span></div>
@@ -47,30 +51,31 @@
     <div class="hero-badge">قناة SadsNote — ملاحظات السادس الإعدادي</div>
     <h1 class="hero-title">
       <span class="line">التربية الإسلامية</span>
-      <span class="line grad">الوحدة الثانية</span>
+      <span class="line grad" id="heroUnitTitle">الوحدة الأولى</span>
     </h1>
-    <p class="hero-sub">السادس الإعدادي — الفرع العلمي والأدبي</p>
+    <p class="hero-sub" id="heroUnitSub">السادس الإعدادي — الفرع العلمي والأدبي</p>
     <div class="hero-stats">
-      <div class="stat t3d"><b>5</b><span>دروس</span></div>
-      <div class="stat t3d"><b>6</b><span>امتحانات</span></div>
-      <div class="stat t3d"><b>4</b><span>ملفات</span></div>
-      <div class="stat t3d"><b>73</b><span>صفحة</span></div>
+      <div class="stat t3d"><b data-stat="lessons">5</b><span>دروس</span></div>
+      <div class="stat t3d"><b data-stat="exams">6</b><span>امتحانات</span></div>
+      <div class="stat t3d"><b data-stat="files">4</b><span>ملفات</span></div>
+      <div class="stat t3d"><b data-stat="pages">73</b><span>صفحة</span></div>
     </div>
     <div class="hero-actions">
-      <a href="#lessons" class="btn btn-primary">ابدأ الدراسة 🚀</a>
-      <a href="#final" class="btn btn-ghost">الامتحان الشامل 🏆</a>
+      <a href="#lessons" class="btn btn-primary" id="heroStudyLink">ابدأ الدراسة 🚀</a>
+      <a href="#final" class="btn btn-ghost" id="heroExamLink">الامتحان الشامل 🏆</a>
     </div>
   </div>
   <div class="scroll-hint" aria-hidden="true"><span></span></div>
 </header>
 
 <main>
+<div class="unit-view" id="unitOneView">
 
 <section class="section" id="lessons">
   <div class="container">
     <div class="sec-head reveal">
       <span class="sec-kicker">المقرر كاملاً</span>
-      <h2 class="sec-title">دروس الوحدة الثانية</h2>
+      <h2 class="sec-title">دروس الوحدة الأولى</h2>
       <p class="sec-desc">خمسة دروس مرتبة حسب المنهاج — اضغط على أي درس لفتح محتواه الكامل، ثم اختبر نفسك بامتحان الدرس.</p>
     </div>
     <div class="cards-grid" id="lessonCards"></div>
@@ -146,6 +151,59 @@
     </div>
   </div>
 </section>
+</div>
+
+<div class="unit-view" id="unitTwoView" hidden>
+  <section class="section unit-book-intro" id="unit2-book">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="sec-kicker">النسخة الأصلية — طبعة ٢٠٢٦</span>
+        <h2 class="sec-title">كتاب الوحدة الثانية</h2>
+        <p class="sec-desc">الكتاب محفوظ كما ورد في ملف PDF، بصفحاته وتسلسلها الأصليين. اختر عنوان الدرس للانتقال مباشرة إلى موضعه في الكتاب، أو افتح الملف كاملًا.</p>
+      </div>
+      <div class="book-toolbar">
+        <a class="btn btn-primary" href="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf" target="_blank" rel="noopener">فتح الكتاب كاملًا ↗</a>
+        <a class="btn btn-ghost" href="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf" download>تنزيل PDF ⬇</a>
+        <span class="book-meta">٢٧ صفحة · النص الأصلي دون إعادة تحرير</span>
+      </div>
+      <nav class="book-outline" aria-label="فهرس صفحات الكتاب">
+        <a href="#unit2-book-viewer" data-pdf-page="2"><b>١</b><span>من القرآن الكريم — آل عمران (٩٠–٩٧)</span><small>صفحة الكتاب ٤٦</small></a>
+        <a href="#unit2-book-viewer" data-pdf-page="6"><b>٢</b><span>السيدة مريم بنت عمران وعيسى عليهما السلام</span><small>صفحة الكتاب ٥٠</small></a>
+        <a href="#unit2-book-viewer" data-pdf-page="14"><b>٣</b><span>حديث الاصطفاء يوم القيامة</span><small>صفحة الكتاب ٥٨</small></a>
+        <a href="#unit2-book-viewer" data-pdf-page="20"><b>٤</b><span>حقوق الزوجين</span><small>صفحة الكتاب ٦٤</small></a>
+        <a href="#unit2-book-viewer" data-pdf-page="26"><b>٥</b><span>قصة وعبرة — من استغنى أغناه الله تعالى</span><small>صفحة الكتاب ٧٠</small></a>
+      </nav>
+      <div class="pdf-frame-wrap" id="unit2-book-viewer">
+        <iframe id="unit2PdfFrame" src="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf#toolbar=1&navpanes=0&view=FitH&page=1" title="كتاب التربية الإسلامية — الوحدة الثانية، طبعة ٢٠٢٦" loading="lazy"></iframe>
+      </div>
+      <p class="pdf-note">ملاحظة: يُعرض ملف المصدر مباشرة للمحافظة على النص والتشكيل والآيات كما في النسخة الأصلية. إذا لم يظهر عارض PDF في جهازك، استخدم زر «فتح الكتاب كاملًا».</p>
+    </div>
+  </section>
+
+  <section class="section alt" id="unit2-exams">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="sec-kicker">بعد قراءة الكتاب</span>
+        <h2 class="sec-title">اختبارات الوحدة الثانية</h2>
+        <p class="sec-desc">اختبر فهمك في دروس الوحدة، ثم اختم بالامتحان الشامل. تُحفظ أفضل نتيجة على جهازك.</p>
+      </div>
+      <div class="exam-picker" id="unit2ExamPicker"></div>
+      <div class="exam-stage" id="unit2ExamStage" hidden></div>
+      <div class="final-wrap" id="unit2FinalWrap"></div>
+      <div class="exam-stage" id="unit2FinalStage" hidden></div>
+    </div>
+  </section>
+
+  <section class="section" id="unit2-source">
+    <div class="container">
+      <div class="source-preserve-card">
+        <span class="src-icon">📘</span>
+        <div><span class="sec-kicker">المصدر المعتمد</span><h2>كتاب التربية الإسلامية — السادس الإعدادي</h2><p>نسخة ٢٠٢٦ المرفقة، مكوّنة من ٢٧ صفحة. العرض أعلاه من الملف نفسه لضمان عدم إسقاط أي حرف أو تغيير ترتيب الصفحات.</p></div>
+        <a class="btn btn-ghost" href="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf" target="_blank" rel="noopener">عرض المصدر ↗</a>
+      </div>
+    </div>
+  </section>
+</div>
 
 </main>
 
@@ -158,7 +216,7 @@
 </div>
 
 <footer class="footer">
-  <p>صُنع بحب لعشاق التفوق — التربية الإسلامية • السادس الإعدادي • الوحدة الثانية</p>
+  <p>صُنع بحب لعشاق التفوق — التربية الإسلامية • السادس الإعدادي</p>
   <p class="credit">المصدر: قناة <b dir="ltr">@SadsNote</b> على تيليجرام</p>
 </footer>
 
