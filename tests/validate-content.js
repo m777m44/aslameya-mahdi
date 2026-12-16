@@ -43,4 +43,11 @@ for (const [chapter, count] of Object.entries(expectedPages)) {
   if (actual !== count) fail(`Expected ${count} pages in ${chapter}, got ${actual}`);
 }
 if (data.UNIT2_PAGES.some((page) => !page.text.trim())) fail('A textbook page is empty');
+if (data.UNIT2_PAGES.some((page) => /[\u0000-\u0008\u000B\u000C\u000E-\u001Føþ¤©µ]/u.test(page.text))) {
+  fail('A textbook page contains control characters or known text-layer/OCR mojibake');
+}
+for (const [index, page] of data.UNIT2_PAGES.entries()) {
+  if (page.sourcePage !== index + 1) fail(`Textbook source page order is broken at index ${index}`);
+  if (page.bookPage != null && page.bookPage !== page.sourcePage + 44) fail(`Unexpected printed page mapping at source page ${page.sourcePage}`);
+}
 console.log(`Content checks passed: ${data.LESSONS.length} lessons, ${data.MINISTRY.length} ministry questions, ${data.FINAL_EXAM.length} final questions, ${data.UNIT2_PAGES.length} textbook pages.`);
