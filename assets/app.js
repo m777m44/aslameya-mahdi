@@ -40,7 +40,9 @@ var BLOCK_CLS={quran:"quran",hadith:"hadith",list:"info-box",p:"content-block",i
 function renderBlocks(l){
   return l.blocks.map(function(b){
     var cls=BLOCK_CLS[b.type]||"content-block";
-    return "<div class='lesson-head'>"+esc(b.t||"")+"</div><div class='"+cls+"'>"+(b.html||esc(b.text||""))+"</div>";
+    var content=b.html||esc(b.text||"");
+    if(b.items&&b.items.length)content="<ul>"+b.items.map(function(item){return "<li>"+esc(item)+"</li>"}).join("")+"</ul>";
+    return "<div class='lesson-head'>"+esc(b.t||"")+"</div><div class='"+cls+"'>"+content+"</div>";
   }).join("");
 }
 function openLesson(id){
@@ -67,7 +69,7 @@ function renderMinistry(){
   var wrap=$("#ministryWrap");if(!wrap)return;
   wrap.innerHTML=MINISTRY.map(function(m,i){
     return "<article class='min-card reveal'><button class='min-q' data-i='"+i+"'><span class='min-n'>"+(i+1)+"</span><span class='min-q-text'>"+esc(m.q)+"</span>"+(m.yr?"<span class='min-yr'>"+esc(m.yr)+"</span>":"")+"</button>"+
-      "<div class='min-a'><div class='min-a-inner'><strong>الجواب:</strong> "+esc(m.a)+"</div></div></article>";
+      "<div class='min-a'><div class='min-a-inner'><strong>الجواب:</strong> "+esc(m.a).replace(/\n/g,"<br>")+"</div></div></article>";
   }).join("");
   $$(".min-q",wrap).forEach(function(btn){
     btn.addEventListener("click",function(){
@@ -79,10 +81,11 @@ function renderMinistry(){
 }
 
 function renderScores(){
-  $$(".exam-card").forEach(function(c){
-    var id=c.getAttribute("data-id");var b=best(id);var el=$(".score-badge",c);
-    if(el)el.textContent=b==null?"لم تُختبر بعد":("أفضل نتيجة: "+b+"/"+QUIZZES[id].length);
-    c.classList.toggle("passed",b!=null&&b>=Math.ceil(QUIZZES[id].length/2));
+  $$(".exam-card[data-id]").forEach(function(c){
+    var id=c.getAttribute("data-id"),qs=QUIZZES[id];if(!qs)return;
+    var b=best(id),el=$(".score-badge",c);
+    if(el)el.textContent=b==null?"لم تُختبر بعد":("أفضل نتيجة: "+b+"/"+qs.length);
+    c.classList.toggle("passed",b!=null&&b>=Math.ceil(qs.length/2));
   });
   var fw=$("#finalStatus");if(fw){
     var done=LESSONS.filter(function(l){var b=best(l.id);return b!=null&&b>=Math.ceil(QUIZZES[l.id].length/2)}).length;
@@ -215,7 +218,12 @@ function drawQuestion(){
         if(xi===c)x.classList.add("correct");
         else if(xi===picked)x.classList.add("wrong");
       });
-      if(picked===c)s.score++;
+      var feedback=document.createElement("div"),correct=picked===c;
+      feedback.className="answer-feedback "+(correct?"correct-answer":"wrong-answer");
+      feedback.setAttribute("role","status");
+      feedback.innerHTML=(correct?"✓ إجابة صحيحة. ":"✕ الإجابة الصحيحة: <b>"+esc(q.opts[c])+"</b>. ")+(q.exp?esc(q.exp):"");
+      var actions=$("#nextQ").parentElement;area.insertBefore(feedback,actions);
+      if(correct)s.score++;
       $("#nextQ").disabled=false;
     });
   });
