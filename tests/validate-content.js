@@ -43,6 +43,9 @@ for (const [chapter, count] of Object.entries(expectedPages)) {
   if (actual !== count) fail(`Expected ${count} pages in ${chapter}, got ${actual}`);
 }
 if (data.UNIT2_PAGES.some((page) => !page.text.trim())) fail('A textbook page is empty');
+if (data.UNIT2_PAGES.some((page) => /(?:محاضرة\s*\([^)]*\).*التصوير الجديد|أ\.\s*محمد الجنائي|التصوير الجديد)/u.test(page.text))) {
+  fail('Lecture branding or instructor credits were not removed from the textbook pages');
+}
 if (data.UNIT2_PAGES.some((page) => /[\u0000-\u0008\u000B\u000C\u000E-\u001Føþ¤©µ]/u.test(page.text))) {
   fail('A textbook page contains control characters or known text-layer/OCR mojibake');
 }
