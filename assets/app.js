@@ -6,11 +6,11 @@ var LS_KEY="imahdi_progress_v1";
 function getProg(){try{return JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){return{}}}
 function setProg(p){try{localStorage.setItem(LS_KEY,JSON.stringify(p))}catch(e){}}
 function best(id){var p=getProg();return p[id]&&p[id].best!=null?p[id].best:null}
-function saveBest(id,score,total){var p=getProg();if(!p[id]||p[id].best==null||score>p[id].best)p[id]={best:score,total:total};setProg(p);updatePill();renderScores()}
+function saveBest(id,score,total){var p=getProg();if(!p[id]||p[id].best==null||score>p[id].best)p[id]={best:score,total:total};setProg(p);updatePill();renderScores();renderUnit2Scores()}
 
 function updatePill(){
-  var done=0;
-  LESSONS.forEach(function(l){var b=best(l.id);if(b!=null&&b>=Math.ceil(QUIZZES[l.id].length/2))done++});
+  var done=0,second=$("#unitTwoView")&&!$("#unitTwoView").hidden;
+  LESSONS.forEach(function(l){var b=best((second?"u2-":"")+l.id);if(b!=null&&b>=Math.ceil(QUIZZES[l.id].length/2))done++});
   var pct=Math.round(done/LESSONS.length*100);
   var el=$("#progressPct");if(el)el.textContent=pct+"%";
   var ring=$(".progress-ring");
@@ -99,34 +99,68 @@ function renderExamPicker(){
       "<span class='exam-count'>"+QUIZZES[l.id].length+" أسئلة</span>"+
       "<button class='btn btn-primary' data-quiz='"+l.id+"'>ابدأ الامتحان</button></article>";
   }).join("");
-  $$("[data-quiz]",wrap).forEach(function(b){b.addEventListener("click",function(){startQuiz(b.getAttribute("data-quiz"))})});
+  $$("[data-quiz]",wrap).forEach(function(b){b.addEventListener("click",function(){startQuiz(b.getAttribute("data-quiz"),false)})});
   renderScores();
 }
 
+function renderUnit2ExamPicker(){
+  var wrap=$("#unit2ExamPicker");if(!wrap)return;
+  wrap.innerHTML=LESSONS.map(function(l,i){
+    var b=best("u2-"+l.id);
+    return "<article class='exam-card t3d reveal' data-unit2-exam='"+l.id+"' style='transition-delay:"+(i*55)+"ms'>"+
+      "<div class='lesson-icon'>"+l.icon+"</div><h3>"+esc(l.title)+"</h3>"+
+      "<span class='score-badge'>"+(b==null?"لم تُختبر بعد":"أفضل نتيجة: "+b+"/"+QUIZZES[l.id].length)+"</span>"+
+      "<span class='exam-count'>"+QUIZZES[l.id].length+" أسئلة</span>"+
+      "<button class='btn btn-primary' data-quiz-unit2='"+l.id+"'>ابدأ الاختبار</button></article>";
+  }).join("");
+  $$("[data-quiz-unit2]",wrap).forEach(function(b){b.addEventListener("click",function(){startQuiz(b.getAttribute("data-quiz-unit2"),true)})});
+  var finalWrap=$("#unit2FinalWrap");
+  if(finalWrap){
+    var fb=best("u2-final");
+    finalWrap.innerHTML="<article class='exam-card final-card t3d reveal'>"+
+      "<div class='lesson-icon'>🏆</div><h3>الامتحان الشامل للوحدة الثانية</h3>"+
+      "<span class='score-badge'>"+(fb==null?"لم تجرّبه بعد":"أفضل نتيجة: "+fb+"/"+FINAL_EXAM.length)+"</span>"+
+      "<span class='exam-count'>"+FINAL_EXAM.length+" سؤالًا من جميع دروس الوحدة</span>"+
+      "<button class='btn btn-primary' id='unit2StartFinalBtn'>ابدأ الامتحان الشامل</button></article>";
+    $("#unit2StartFinalBtn").addEventListener("click",function(){startFinal(true)});
+  }
+  renderUnit2Scores();
+}
+function renderUnit2Scores(){
+  $$("[data-unit2-exam]").forEach(function(c){
+    var id=c.getAttribute("data-unit2-exam"),b=best("u2-"+id),el=$(".score-badge",c);
+    if(el)el.textContent=b==null?"لم تُختبر بعد":"أفضل نتيجة: "+b+"/"+QUIZZES[id].length;
+  });
+  var finalCard=$("#unit2FinalWrap .exam-card");
+  if(finalCard){var fb=best("u2-final"),badge=$(".score-badge",finalCard);if(badge)badge.textContent=fb==null?"لم تجرّبه بعد":"أفضل نتيجة: "+fb+"/"+FINAL_EXAM.length}
+}
+
 var quizState=null;
-function startQuiz(id){
+function startQuiz(id,unit2){
   var l=LESSONS.find(function(x){return x.id===id});var qs=QUIZZES[id];if(!l||!qs)return;
-  quizState={type:"lesson",id:id,qs:qs,idx:0,score:0};
-  var stage=$("#examStage");var picker=$("#examPicker");
+  quizState={type:"lesson",id:id,unit2:!!unit2,qs:qs,idx:0,score:0};
+  var stage=$(unit2?"#unit2ExamStage":"#examStage");var picker=$(unit2?"#unit2ExamPicker":"#examPicker");
   if(picker)picker.hidden=true;
   stage.hidden=false;
   stage.innerHTML="<div class='exam-stage-head'><h3>"+l.icon+" امتحان: "+esc(l.title)+"</h3><button class='btn btn-ghost' id='quizExit'>إغلاق ✕</button></div><div id='quizArea'></div>";
-  $("#quizExit").onclick=function(){stage.hidden=true;picker.hidden=false;quizState=null};
+  $("#quizExit",stage).onclick=function(){stage.hidden=true;picker.hidden=false;quizState=null};
   drawQuestion();
   stage.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function startFinal(){
-  var stage=$("#finalStage");var wrap=$("#finalWrap");
+function startFinal(unit2){
+  var stage=$(unit2?"#unit2FinalStage":"#finalStage");var wrap=$(unit2?"#unit2FinalWrap":"#finalWrap");
   if(wrap)wrap.hidden=true;
   stage.hidden=false;
-  quizState={type:"final",qs:FINAL_EXAM,idx:0,score:0};
+  quizState={type:"final",unit2:!!unit2,qs:FINAL_EXAM,idx:0,score:0};
   stage.innerHTML="<div class='exam-stage-head'><h3>🏆 الامتحان الشامل النهائي</h3><button class='btn btn-ghost' id='quizExit'>إغلاق ✕</button></div><div id='quizArea'></div>";
-  $("#quizExit").onclick=function(){stage.hidden=true;wrap.hidden=false;quizState=null};
+  $("#quizExit",stage).onclick=function(){stage.hidden=true;wrap.hidden=false;quizState=null};
   drawQuestion();
   stage.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function drawQuestion(){
-  var area=$("#quizArea");if(!area||!quizState)return;
+  if(!quizState)return;
+  var stageId=quizState.unit2?(quizState.type==="final"?"#unit2FinalStage":"#unit2ExamStage"):(quizState.type==="final"?"#finalStage":"#examStage");
+  var area=$("#quizArea",$(stageId));if(!area)return;
   var s=quizState;var q=s.qs[s.idx];var total=s.qs.length;
   area.innerHTML=
     "<div class='q-progress'><span>السؤال "+(s.idx+1)+" من "+total+"</span><div class='q-bar'><i style='width:"+((s.idx)/total*100)+"%'></i></div></div>"+
@@ -155,7 +189,9 @@ function drawQuestion(){
   });
 }
 function finishQuiz(){
-  var area=$("#quizArea");if(!area||!quizState)return;
+  if(!quizState)return;
+  var stageId=quizState.unit2?(quizState.type==="final"?"#unit2FinalStage":"#unit2ExamStage"):(quizState.type==="final"?"#finalStage":"#examStage");
+  var area=$("#quizArea",$(stageId));if(!area)return;
   var s=quizState;var total=s.qs.length;
   var pct=Math.round(s.score/total*100);
   var msg=pct>=85?"ممتاز! 🏆 مستوى بطل حقيقي":pct>=70?"جيد جدًا! 👏 أنت قريب من الإتقان":pct>=50?"جيد 👍 راجع الدرس وحاول مجددًا":"لا بأس 💪 راجع الدرس جيدًا ثم أعد المحاولة";
@@ -163,17 +199,22 @@ function finishQuiz(){
   if(s.type==="final"){
     extra="<div class='result-breakdown'>"+s.qs.map(function(q,i){
       return "<span class='bd-item'>"+(i+1)+". درس "+q.from.replace("l","")+"</span>"}).join("")+"</div>";
-    saveBest("final",s.score,total);
+    saveBest((s.unit2?"u2-":"")+"final",s.score,total);
   }else{
-    saveBest(s.id,s.score,total);
+    saveBest((s.unit2?"u2-":"")+s.id,s.score,total);
   }
   area.innerHTML="<div class='result-box'><div class='result-score'>"+s.score+" / "+total+"</div><div class='result-msg'>"+msg+"</div>"+extra+
     "<div class='exam-actions'><button class='btn btn-primary' id='retryQ'>إعادة المحاولة</button>"+
     (s.type==="final"?"<button class='btn btn-ghost' id='closeQ'>العودة لقسم الامتحان النهائي</button>":"<button class='btn btn-ghost' id='closeQ'>العودة لقائمة الامتحانات</button>")+"</div></div>";
-  $("#retryQ").onclick=function(){if(s.type==="final")startFinal();else startQuiz(s.id)};
+  $("#retryQ").onclick=function(){if(s.type==="final")startFinal(s.unit2);else startQuiz(s.id,s.unit2)};
   $("#closeQ").onclick=function(){
-    if(s.type==="final"){$("#finalStage").hidden=true;var w=$("#finalWrap");if(w)w.hidden=false}
-    else{$("#examStage").hidden=true;var p=$("#examPicker");if(p)p.hidden=false}
+    if(s.type==="final"){
+      var fs=$(s.unit2?"#unit2FinalStage":"#finalStage");var fw=$(s.unit2?"#unit2FinalWrap":"#finalWrap");
+      fs.hidden=true;if(fw)fw.hidden=false;
+    }else{
+      var es=$(s.unit2?"#unit2ExamStage":"#examStage");var ep=$(s.unit2?"#unit2ExamPicker":"#examPicker");
+      es.hidden=true;if(ep)ep.hidden=false;
+    }
     quizState=null;
   };
 }
@@ -187,7 +228,7 @@ function renderFinal(){
     "<span class='exam-count'>20 سؤالًا من الدروس الخمسة</span>"+
     "<p id='finalStatus' class='locked-note'></p>"+
     "<button class='btn btn-primary' id='startFinalBtn'>ابدأ الامتحان النهائي</button></article>";
-  $("#startFinalBtn").addEventListener("click",startFinal);
+  $("#startFinalBtn").addEventListener("click",function(){startFinal(false)});
   renderScores();
 }
 
@@ -226,8 +267,42 @@ function initModal(){
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
 }
 
+function initUnitNavigation(){
+  var tabs=$$(".unit-tab"),one=$("#unitOneView"),two=$("#unitTwoView");
+  function selectUnit(n){
+    var second=n==="2";
+    one.hidden=second;two.hidden=!second;
+    tabs.forEach(function(t){var active=t.getAttribute("data-unit")===(second?"2":"1");t.classList.toggle("active",active);t.setAttribute("aria-pressed",active?"true":"false")});
+    var name=second?"الوحدة الثانية":"الوحدة الأولى";
+    $("#brandText").textContent=name;$("#heroUnitTitle").textContent=name;
+    $("#heroStudyLink").setAttribute("href",second?"#unit2-book":"#lessons");
+    $("#heroExamLink").setAttribute("href",second?"#unit2-exams":"#final");
+    document.title="التربية الإسلامية — السادس الإعدادي | "+name;
+    $("#heroUnitSub").textContent=second?"السادس الإعدادي — الكتاب الأصلي، طبعة ٢٠٢٦":"السادس الإعدادي — الفرع العلمي والأدبي";
+    var stats=second?{lessons:"5",exams:"6",files:"1",pages:"27"}:{lessons:"5",exams:"6",files:"4",pages:"73"};
+    Object.keys(stats).forEach(function(k){var el=$("[data-stat='"+k+"']");if(el)el.textContent=stats[k]});
+    var menu=second?{
+      lessons:["unit2-book","الكتاب والفهرس",true],summary:["unit2-book-viewer","الصفحات الأصلية",true],
+      ministry:["unit2-exams","الاختبارات",false],exams:["unit2-exams","امتحانات الدروس",true],
+      final:["unit2FinalWrap","الامتحان الشامل",true],sources:["unit2-source","المصدر",true]
+    }:null;
+    $$("[data-nav-key]").forEach(function(a){
+      var key=a.getAttribute("data-nav-key"),li=a.closest("li");
+      if(second){var item=menu[key];li.hidden=!item||!item[2];if(item){a.setAttribute("href","#"+item[0]);a.textContent=item[1]}}
+      else{var labels={lessons:["lessons","الدروس"],summary:["summary","الملخص"],ministry:["ministry","الوزاريات"],exams:["exams","الامتحانات"],final:["final","الامتحان الشامل"],sources:["sources","الملفات"]};var item=labels[key];li.hidden=false;a.setAttribute("href","#"+item[0]);a.textContent=item[1]}
+    });
+    updatePill();
+    if(second)renderUnit2Scores();
+  }
+  tabs.forEach(function(t){t.addEventListener("click",function(){selectUnit(t.getAttribute("data-unit"))})});
+  $$("[data-pdf-page]").forEach(function(link){link.addEventListener("click",function(){
+    var page=link.getAttribute("data-pdf-page"),frame=$("#unit2PdfFrame");
+    frame.src="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf#toolbar=1&navpanes=0&view=FitH&page="+page;
+  })});
+}
+
 document.addEventListener("DOMContentLoaded",function(){
-  renderLessons();renderSummary();renderMinistry();renderExamPicker();renderFinal();
+  renderLessons();renderSummary();renderMinistry();renderExamPicker();renderFinal();renderUnit2ExamPicker();initUnitNavigation();
   $("#lessonCards").addEventListener("click",function(e){
     var b=e.target.closest(".lesson-open");if(b)openLesson(b.getAttribute("data-id"));
     else{var c=e.target.closest(".lesson-card");if(c)openLesson(c.getAttribute("data-id"))}
