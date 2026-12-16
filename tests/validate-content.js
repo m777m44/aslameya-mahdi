@@ -36,8 +36,8 @@ for (const [index, question] of data.FINAL_EXAM.entries()) {
   }
 }
 if (!data.MINISTRY.length || data.MINISTRY.some((item) => !item.q || !item.a)) fail('Invalid ministry question');
-if (data.UNIT2_PAGES.length !== 27) fail(`Expected 27 book pages, got ${data.UNIT2_PAGES.length}`);
-const expectedPages = {cover: 1, quran: 4, maryam: 8, hadith: 6, rights: 6, story: 2};
+if (data.UNIT2_PAGES.length !== 26) fail(`Expected 26 book pages, got ${data.UNIT2_PAGES.length}`);
+const expectedPages = {quran: 4, maryam: 8, hadith: 6, rights: 6, story: 2};
 for (const [chapter, count] of Object.entries(expectedPages)) {
   const actual = data.UNIT2_PAGES.filter((page) => page.chapter === chapter).length;
   if (actual !== count) fail(`Expected ${count} pages in ${chapter}, got ${actual}`);
@@ -49,8 +49,9 @@ if (data.UNIT2_PAGES.some((page) => /(?:محاضرة\s*\([^)]*\).*التصوير
 if (data.UNIT2_PAGES.some((page) => /[\u0000-\u0008\u000B\u000C\u000E-\u001Føþ¤©µ]/u.test(page.text))) {
   fail('A textbook page contains control characters or known text-layer/OCR mojibake');
 }
+if (data.UNIT2_PAGES.some((page) => page.chapter === 'cover')) fail('Cover metadata must not appear in the textbook reader');
 for (const [index, page] of data.UNIT2_PAGES.entries()) {
-  if (page.sourcePage !== index + 1) fail(`Textbook source page order is broken at index ${index}`);
+  if (page.sourcePage !== index + 2) fail(`Textbook source page order is broken at index ${index}`);
   if (page.bookPage != null && page.bookPage !== page.sourcePage + 44) fail(`Unexpected printed page mapping at source page ${page.sourcePage}`);
 }
 console.log(`Content checks passed: ${data.LESSONS.length} lessons, ${data.MINISTRY.length} ministry questions, ${data.FINAL_EXAM.length} final questions, ${data.UNIT2_PAGES.length} textbook pages.`);

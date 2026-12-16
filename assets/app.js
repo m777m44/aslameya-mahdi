@@ -115,8 +115,7 @@ var UNIT2_CHAPTERS=[
 ];
 function renderUnit2Book(){
   var root=$("#unit2TextBook");if(!root||typeof UNIT2_PAGES==="undefined")return;
-  var cover=UNIT2_PAGES.find(function(p){return p.chapter==="cover"});
-  var html=cover?"<details class='book-cover' open><summary>غلاف الكتاب وبيانات الطبعة</summary><div class='page-text' dir='rtl'>"+esc(cover.text).replace(/\n/g,"<br>")+"</div></details>":"";
+  var html="";
   html+=UNIT2_CHAPTERS.map(function(ch){
     var pages=UNIT2_PAGES.filter(function(p){return p.chapter===ch.id});
     return "<section class='book-chapter' id='chapter-"+ch.id+"' data-chapter='"+ch.id+"'><header class='book-chapter-head'><span class='chapter-index'>"+(UNIT2_CHAPTERS.indexOf(ch)+1)+"</span><div><h3>"+esc(ch.name)+"</h3><p>صفحات الكتاب "+ch.range+" · "+pages.length+" صفحات</p></div></header><div class='book-page-list'>"+
