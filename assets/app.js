@@ -103,6 +103,42 @@ function renderExamPicker(){
   renderScores();
 }
 
+var UNIT2_CHAPTERS=[
+  {id:"quran",name:"الدرس الأول: من القرآن الكريم",range:"٤٦–٤٩"},
+  {id:"maryam",name:"الدرس الثاني: السيدة مريم بنت عمران وعيسى عليهما السلام",range:"٥٠–٥٧"},
+  {id:"hadith",name:"الدرس الثالث: حديث الاصطفاء يوم القيامة",range:"٥٨–٦٣"},
+  {id:"rights",name:"الدرس الرابع: حقوق الزوجين وتعدد الزوجات",range:"٦٤–٦٩"},
+  {id:"story",name:"الدرس الخامس: قصة وعبرة",range:"٧٠–٧١"}
+];
+function renderUnit2Book(){
+  var root=$("#unit2TextBook");if(!root||typeof UNIT2_PAGES==="undefined")return;
+  var cover=UNIT2_PAGES.find(function(p){return p.chapter==="cover"});
+  var html=cover?"<details class='book-cover' open><summary>غلاف الكتاب وبيانات الطبعة</summary><div class='page-text' dir='rtl'>"+esc(cover.text).replace(/\n/g,"<br>")+"</div></details>":"";
+  html+=UNIT2_CHAPTERS.map(function(ch){
+    var pages=UNIT2_PAGES.filter(function(p){return p.chapter===ch.id});
+    return "<section class='book-chapter' id='chapter-"+ch.id+"' data-chapter='"+ch.id+"'><header class='book-chapter-head'><span class='chapter-index'>"+(UNIT2_CHAPTERS.indexOf(ch)+1)+"</span><div><h3>"+esc(ch.name)+"</h3><p>صفحات الكتاب "+ch.range+" · "+pages.length+" صفحات</p></div></header><div class='book-page-list'>"+
+      pages.map(function(p){
+        var label=p.bookPage==null?"الغلاف":"صفحة الكتاب "+p.bookPage;
+        return "<details class='book-page'><summary><span>"+label+"</span><small>إظهار النص الكامل</small></summary><div class='page-text' dir='rtl'>"+esc(p.text).replace(/\n/g,"<br>")+"</div></details>";
+      }).join("")+"</div></section>";
+  }).join("");
+  root.innerHTML=html;
+  var search=$("#unit2BookSearch"),count=$("#bookSearchCount");
+  function clean(s){return String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي")}
+  function filterPages(){
+    var q=clean(search.value),visible=0;
+    $$(".book-page",root).forEach(function(page){
+      var found=!q||clean(page.textContent).indexOf(q)!==-1;
+      page.hidden=!found;if(found){visible++;if(q)page.open=true}
+    });
+    $$(".book-chapter",root).forEach(function(section){section.hidden=!$(".book-page:not([hidden])",section)});
+    if(count)count.textContent=q?visible+" صفحة مطابقة":"٢٧ صفحة · ٥ فصول";
+  }
+  if(search)search.addEventListener("input",filterPages);
+  $("#expandBookPages").addEventListener("click",function(){$$(".book-page",root).forEach(function(p){if(!p.hidden)p.open=true})});
+  $("#collapseBookPages").addEventListener("click",function(){$$(".book-page",root).forEach(function(p){p.open=false})});
+}
+
 function renderUnit2ExamPicker(){
   var wrap=$("#unit2ExamPicker");if(!wrap)return;
   wrap.innerHTML=LESSONS.map(function(l,i){
@@ -279,10 +315,11 @@ function initUnitNavigation(){
     $("#heroExamLink").setAttribute("href",second?"#unit2-exams":"#final");
     document.title="التربية الإسلامية — السادس الإعدادي | "+name;
     $("#heroUnitSub").textContent=second?"السادس الإعدادي — الكتاب الأصلي، طبعة ٢٠٢٦":"السادس الإعدادي — الفرع العلمي والأدبي";
-    var stats=second?{lessons:"5",exams:"6",files:"1",pages:"27"}:{lessons:"5",exams:"6",files:"4",pages:"73"};
+    var stats=second?{lessons:"5",exams:"6",sections:"5",pages:"27"}:{lessons:"5",exams:"6",sections:"4",pages:"73"};
     Object.keys(stats).forEach(function(k){var el=$("[data-stat='"+k+"']");if(el)el.textContent=stats[k]});
+    $("#statSectionsLabel").textContent=second?"فصول":"ملفات";
     var menu=second?{
-      lessons:["unit2-book","الكتاب والفهرس",true],summary:["unit2-book-viewer","الصفحات الأصلية",true],
+      lessons:["unit2-book","الكتاب والفهرس",true],summary:["unit2TextBook","قراءة النص",true],
       ministry:["unit2-exams","الاختبارات",false],exams:["unit2-exams","امتحانات الدروس",true],
       final:["unit2FinalWrap","الامتحان الشامل",true],sources:["unit2-source","المصدر",true]
     }:null;
@@ -295,14 +332,11 @@ function initUnitNavigation(){
     if(second)renderUnit2Scores();
   }
   tabs.forEach(function(t){t.addEventListener("click",function(){selectUnit(t.getAttribute("data-unit"))})});
-  $$("[data-pdf-page]").forEach(function(link){link.addEventListener("click",function(){
-    var page=link.getAttribute("data-pdf-page"),frame=$("#unit2PdfFrame");
-    frame.src="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf#toolbar=1&navpanes=0&view=FitH&page="+page;
-  })});
+
 }
 
 document.addEventListener("DOMContentLoaded",function(){
-  renderLessons();renderSummary();renderMinistry();renderExamPicker();renderFinal();renderUnit2ExamPicker();initUnitNavigation();
+  renderLessons();renderSummary();renderMinistry();renderExamPicker();renderFinal();renderUnit2Book();renderUnit2ExamPicker();initUnitNavigation();
   $("#lessonCards").addEventListener("click",function(e){
     var b=e.target.closest(".lesson-open");if(b)openLesson(b.getAttribute("data-id"));
     else{var c=e.target.closest(".lesson-card");if(c)openLesson(c.getAttribute("data-id"))}

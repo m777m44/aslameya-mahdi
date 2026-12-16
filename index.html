@@ -57,7 +57,7 @@
     <div class="hero-stats">
       <div class="stat t3d"><b data-stat="lessons">5</b><span>دروس</span></div>
       <div class="stat t3d"><b data-stat="exams">6</b><span>امتحانات</span></div>
-      <div class="stat t3d"><b data-stat="files">4</b><span>ملفات</span></div>
+      <div class="stat t3d"><b data-stat="sections">4</b><span id="statSectionsLabel">ملفات</span></div>
       <div class="stat t3d"><b data-stat="pages">73</b><span>صفحة</span></div>
     </div>
     <div class="hero-actions">
@@ -159,24 +159,23 @@
       <div class="sec-head reveal">
         <span class="sec-kicker">النسخة الأصلية — طبعة ٢٠٢٦</span>
         <h2 class="sec-title">كتاب الوحدة الثانية</h2>
-        <p class="sec-desc">الكتاب محفوظ كما ورد في ملف PDF، بصفحاته وتسلسلها الأصليين. اختر عنوان الدرس للانتقال مباشرة إلى موضعه في الكتاب، أو افتح الملف كاملًا.</p>
+        <p class="sec-desc">اقرأ الكتاب داخل الموقع كنص منظم على صفحات وفصول، وابحث في المحتوى أو افتح صفحات الدرس بالتسلسل. لا تحتاج إلى فتح ملف PDF منفصل.</p>
       </div>
       <div class="book-toolbar">
-        <a class="btn btn-primary" href="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf" target="_blank" rel="noopener">فتح الكتاب كاملًا ↗</a>
-        <a class="btn btn-ghost" href="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf" download>تنزيل PDF ⬇</a>
-        <span class="book-meta">٢٧ صفحة · النص الأصلي دون إعادة تحرير</span>
+        <label class="book-search"><span aria-hidden="true">⌕</span><input id="unit2BookSearch" type="search" placeholder="ابحث في نص الكتاب…" aria-label="ابحث في نص الكتاب"></label>
+        <button class="btn btn-ghost" id="expandBookPages" type="button">فتح كل الصفحات</button>
+        <button class="btn btn-ghost" id="collapseBookPages" type="button">طيّ الصفحات</button>
+        <span class="book-meta" id="bookSearchCount">٢٧ صفحة · ٥ فصول</span>
       </div>
-      <nav class="book-outline" aria-label="فهرس صفحات الكتاب">
-        <a href="#unit2-book-viewer" data-pdf-page="2"><b>١</b><span>من القرآن الكريم — آل عمران (٩٠–٩٧)</span><small>صفحة الكتاب ٤٦</small></a>
-        <a href="#unit2-book-viewer" data-pdf-page="6"><b>٢</b><span>السيدة مريم بنت عمران وعيسى عليهما السلام</span><small>صفحة الكتاب ٥٠</small></a>
-        <a href="#unit2-book-viewer" data-pdf-page="14"><b>٣</b><span>حديث الاصطفاء يوم القيامة</span><small>صفحة الكتاب ٥٨</small></a>
-        <a href="#unit2-book-viewer" data-pdf-page="20"><b>٤</b><span>حقوق الزوجين</span><small>صفحة الكتاب ٦٤</small></a>
-        <a href="#unit2-book-viewer" data-pdf-page="26"><b>٥</b><span>قصة وعبرة — من استغنى أغناه الله تعالى</span><small>صفحة الكتاب ٧٠</small></a>
+      <nav class="book-outline" aria-label="فهرس فصول الكتاب">
+        <a href="#chapter-quran"><b>١</b><span>من القرآن الكريم — آل عمران</span><small>صفحات الكتاب ٤٦–٤٩</small></a>
+        <a href="#chapter-maryam"><b>٢</b><span>السيدة مريم وعيسى عليهما السلام</span><small>صفحات الكتاب ٥٠–٥٧</small></a>
+        <a href="#chapter-hadith"><b>٣</b><span>حديث الاصطفاء يوم القيامة</span><small>صفحات الكتاب ٥٨–٦٣</small></a>
+        <a href="#chapter-rights"><b>٤</b><span>حقوق الزوجين وتعدد الزوجات</span><small>صفحات الكتاب ٦٤–٦٩</small></a>
+        <a href="#chapter-story"><b>٥</b><span>قصة وعبرة</span><small>صفحات الكتاب ٧٠–٧١</small></a>
       </nav>
-      <div class="pdf-frame-wrap" id="unit2-book-viewer">
-        <iframe id="unit2PdfFrame" src="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf#toolbar=1&navpanes=0&view=FitH&page=1" title="كتاب التربية الإسلامية — الوحدة الثانية، طبعة ٢٠٢٦" loading="lazy"></iframe>
-      </div>
-      <p class="pdf-note">ملاحظة: يُعرض ملف المصدر مباشرة للمحافظة على النص والتشكيل والآيات كما في النسخة الأصلية. إذا لم يظهر عارض PDF في جهازك، استخدم زر «فتح الكتاب كاملًا».</p>
+      <div class="textbook-pages" id="unit2TextBook" aria-live="polite"></div>
+      <p class="book-note">النص معروض داخل الموقع ومقسّم حسب صفحات الكتاب الأصلية. قد تختلف بعض علامات التشكيل وترتيب الكلمات عن الطباعة بسبب ترميز النص في نسخة المصدر.</p>
     </div>
   </section>
 
@@ -198,8 +197,8 @@
     <div class="container">
       <div class="source-preserve-card">
         <span class="src-icon">📘</span>
-        <div><span class="sec-kicker">المصدر المعتمد</span><h2>كتاب التربية الإسلامية — السادس الإعدادي</h2><p>نسخة ٢٠٢٦ المرفقة، مكوّنة من ٢٧ صفحة. العرض أعلاه من الملف نفسه لضمان عدم إسقاط أي حرف أو تغيير ترتيب الصفحات.</p></div>
-        <a class="btn btn-ghost" href="pdfs/الوحدة الثانية ( ٢٠٢٦ ).pdf" target="_blank" rel="noopener">عرض المصدر ↗</a>
+        <div><span class="sec-kicker">قراءة رقمية</span><h2>كتاب التربية الإسلامية — الوحدة الثانية</h2><p>٢٧ صفحة مرتبة بحسب فصول الكتاب. افتح الصفحات من الفهرس أو استخدم البحث للوصول إلى موضع النص.</p></div>
+        <a class="btn btn-ghost" href="#unit2-book">العودة إلى الكتاب ↑</a>
       </div>
     </div>
   </section>
@@ -222,6 +221,7 @@
 
 <script src="assets/lessons.js"></script>
 <script src="assets/exams.js"></script>
+<script src="assets/unit2-pages.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
